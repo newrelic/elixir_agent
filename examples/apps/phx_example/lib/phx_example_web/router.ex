@@ -17,6 +17,7 @@ defmodule PhxExampleWeb.Router do
     live "/live_error", ErrorLive, :index
 
     get "/error", PageController, :error
+    get "/bad_request", PageController, :bad_request
     get "/:foo", PageController, :index
   end
 end
