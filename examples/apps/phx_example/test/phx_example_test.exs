@@ -160,6 +160,21 @@ defmodule PhxExampleTest do
       end
 
       @tag :capture_log
+      test "Phoenix error with a 4xx Plug status" do
+        {:ok, %{status_code: 400}} = request("/phx/bad_request", unquote(server))
+
+        events = TestHelper.gather_harvest(Collector.TransactionEvent.Harvester)
+
+        event =
+          TestHelper.find_event(
+            events,
+            "WebTransaction/Phoenix/PhxExampleWeb.PageController/bad_request"
+          )
+
+        assert event[:status] == 400
+      end
+
+      @tag :capture_log
       test "Phoenix LiveView error" do
         {:ok, %{body: body, status_code: 500}} = request("/phx/live_error", unquote(server))
 

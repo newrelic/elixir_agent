@@ -207,7 +207,7 @@ defmodule NewRelic.Telemetry.Plug do
     [
       duration: meas[:duration],
       error: meta[:error],
-      status: status_code(meta) || 500,
+      status: status_code(meta) || exception_status(meta) || 500,
       memory_kb: info[:memory] / @kb,
       reductions: info[:reductions],
       "bandit.resp_duration_ms": resp_duration_ms,
@@ -294,6 +294,17 @@ defmodule NewRelic.Telemetry.Plug do
   end
 
   defp status_code(_), do: nil
+
+  # Bandit reports the exception before sending its error response,
+  # whose status it derives from the exception the same way
+  defp exception_status(%{exception: exception}) do
+    status = apply(Plug.Exception, :status, [exception])
+    apply(Plug.Conn.Status, :code, [status])
+  rescue
+    _ -> nil
+  end
+
+  defp exception_status(_), do: nil
 
   defp plug_name(conn, match_path) do
     "/Plug/#{conn.method}#{match_path}"
